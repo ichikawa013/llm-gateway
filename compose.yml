@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: my-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fastapi_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: my-fastapi
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # overrides the localhost URL in .env: inside compose, the host is the service name
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/fastapi_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
