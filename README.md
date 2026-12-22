@@ -1,3 +1,4 @@
+[![CI](https://github.com/ichikawa013/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/ichikawa013/llm-gateway/actions/workflows/ci.yml)
 # my-fastapi-app
 
 A FastAPI + SQLModel + PostgreSQL service with a complete JWT authentication flow: register, login, token issuance, and protected routes.
