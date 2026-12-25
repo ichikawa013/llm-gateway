@@ -6,14 +6,23 @@ from src.models.api_keys import ApiKey
 from src.schemas.chat import ChatRequest
 from src.services.llm_client import make_client
 from src.dependencies import get_api_key_principal 
+from src.services.rate_limiter import check_rate_limit
 
 router = APIRouter(tags=["chat"])
 
 @router.post("/v1/chat/completions")
 async def send_request(
     body: ChatRequest,
-    key: ApiKey = Depends(get_api_key_principal),   # keep yours as it is
+    key: ApiKey = Depends(get_api_key_principal)
 ):
+    allowed, retry_after = await check_rate_limit(key.id)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Rate limit exceeded",
+            headers={"Retry-After": str(retry_after)}
+        )
+    
     payload = body.model_dump(exclude_none=True)
     client = make_client()
 

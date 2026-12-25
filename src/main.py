@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
+
 from src.routers import auth, health, users, api_keys, chat
 
 @asynccontextmanager

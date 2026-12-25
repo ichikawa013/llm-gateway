@@ -18,6 +18,8 @@ dependencies = [
     "pytest>=9.2.0",
     "httpx2>=2.16.2",
     "psycopg[binary]>=3.3.9",
+    "redis>=8.2.1",
+    "requests>=2.34.2",
 ]
 
 [tool.pytest.ini_options]

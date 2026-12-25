@@ -16,6 +16,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  
+  redis:
+    image: redis:7
+    container_name: llm-gateway-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   app:
     build: .
@@ -25,11 +39,15 @@ services:
     environment:
       # overrides the localhost URL in .env: inside compose, the host is the service name
       DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/fastapi_db
+      REDIS_URL: redis://redis:6379/0
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres_data:
+  redis_data:
