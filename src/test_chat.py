@@ -4,7 +4,6 @@ from src.routers import chat
 
 USER = {"username": "piyush", "age": 20, "password": "secret123"}
 BODY = {"model": "m", "messages": [{"role": "user", "content": "hi"}]}
-REDIS_URL: str = "redis://127.0.0.1:6379/0"
 
 @pytest.fixture(autouse=True)
 def no_redis(monkeypatch):
