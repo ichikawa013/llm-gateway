@@ -1,8 +1,15 @@
 import httpx
+import pytest
 from src.routers import chat
 
 USER = {"username": "piyush", "age": 20, "password": "secret123"}
 BODY = {"model": "m", "messages": [{"role": "user", "content": "hi"}]}
+
+@pytest.fixture(autouse=True)
+def no_redis(monkeypatch):
+    async def allow(key_id):
+        return True, 0
+    monkeypatch.setattr(chat, "check_rate_limit", allow)
 
 def fake_ollama(request: httpx.Request) -> httpx.Response:
     return httpx.Response(
